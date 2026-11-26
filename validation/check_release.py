@@ -97,6 +97,10 @@ def check_document(paper, name, fragments):
 def check_assets(paper, tex):
     expected = {Path("Plots/observational") / p.name: p for p in
                 (OUTPUT / "figures").glob("figure*.pdf")}
+    # The reformatted submission uses the historical seven-day calendar panel.
+    legacy_calendar = OUTPUT / "figures/legacy/figure1.pdf"
+    if legacy_calendar.is_file():
+        expected[Path("Plots/observational/figure1.pdf")] = legacy_calendar
     expected.update({Path("Plots/ExperimentRevision") / p.name: p for p in
                      (OUTPUT / "experiment/plots").glob("*.pdf")})
     static = ROOT / "paper/static"

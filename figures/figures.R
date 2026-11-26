@@ -146,6 +146,30 @@ writeLines(tab, file.path(output, "tableS15.tex"))
 stars <- function(p) as.character(cut(p, c(-Inf, .001, .01, .05, Inf),
                                       labels = c("***", "**", "*", ""), right = FALSE))
 slopes$stars <- stars(slopes$p)
+
+# Each pair in Figure 1 is a separate pooled Model F fit on all city-days.
+# Use the two calendar-day slopes themselves, including their covariance-based
+# standard errors, rather than the weekend interaction contrast in Table S15.
+weekend_panel <- transform(panel, group = factor(weekend, levels = 0:1))
+weekend_slopes <- lapply(outcomes, function(outcome) {
+  fit <- fit_model(outcome, "i(group, AQI)", "F", weekend_panel)
+  data.frame(outcome, grouping = "weekend", group_code = 0:1,
+             group = c("Weekday", "Weekend"), n_group = as.integer(table(weekend_panel$group)),
+             model = "F", statistics(fit, c("group::0:AQI", "group::1:AQI")))
+})
+schedule_slopes <- slopes[slopes$grouping == "Holidays", setdiff(names(slopes), "stars")]
+schedule_slopes$group <- c("Workday", "Holiday")[schedule_slopes$group_code + 1L]
+calendar_estimates <- rbind(do.call(rbind, weekend_slopes), schedule_slopes)
+calendar_estimates <- calendar_estimates[order(match(calendar_estimates$outcome, outcomes),
+                                              match(calendar_estimates$grouping, c("weekend", "Holidays")),
+                                              calendar_estimates$group_code), ]
+calendar_estimates$fit_type <- "pooled_group_slope"
+calendar_estimates$stars <- stars(calendar_estimates$p)
+stopifnot(all(calendar_estimates$n == nrow(panel)), all(calendar_estimates$df == 3L),
+          all(calendar_estimates$se > 0), nrow(calendar_estimates) == 12L)
+write.csv(calendar_estimates, file.path(output, "figure1_calendar_estimates.csv"), row.names = FALSE)
+source(file.path(code_dir, "figures", "render_calendar_panels.R"), local = TRUE)
+render_calendar_panels(calendar_estimates, output)
 facet_names <- c(TNW = "(a) Total negative words", NWSO = "(b) Self-oriented negative words",
                  NWOO = "(c) Other-oriented negative words")
 slopes$panel <- factor(slopes$outcome, levels = outcomes, labels = facet_names)
@@ -176,7 +200,9 @@ fig1 <- ggplot(calendar, aes(x = estimate, y = position)) +
                      breaks = function(lim) seq(ceiling(lim[1] * 1000),
                                                 floor(lim[2] * 1000)) / 1000) +
   labs(x = "AQI slope (log points per AQI point)", y = NULL) + plot_theme
-save_pdf(fig1, "figure1.pdf", 8.6, 3.7)
+# The earlier reformatted manuscript describes the nine original calendar slopes.
+dir.create(file.path(output, "legacy"), showWarnings = FALSE)
+save_pdf(fig1, file.path("legacy", "figure1.pdf"), 8.6, 3.7)
 
 temperature <- slopes[slopes$grouping == "comfortable", ]
 temperature$position <- match(temperature$outcome, rev(outcomes)) +

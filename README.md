@@ -27,8 +27,10 @@ The directory must contain `exp-data.xlsx`, `AQI-experiment.xlsx`, and `process-
 | Optional | `experiment/extract_workbook.R` | Checks the three workbooks and reconstructs the 30 numeric participant fields used in the experiment. |
 | 1 | `validation/describe_inputs.R` | Reads `data/panel.xlsx` and the reported manual review counts. Writes corpus totals and agreement summaries to `output/validation/`. |
 | 2 | `panel/run_panel.R` | Joins the panel and `data/ap_sta_res.csv` (GB18030 encoding) by city and date. Writes 12 LaTeX tables, coefficient estimates, cross-equation tests, effect sizes, AQI band counts, and descriptive statistics to `output/panel/`. |
-| 3 | `figures/figures.R` | Uses the panel to estimate group-specific slopes and slope differences and to calculate daily AQI deviations. Writes the figures, their underlying data, and Table S15 for the earlier layout to `output/figures/`. |
+| 3 | `figures/figures.R` | Writes the three four-bar panels for Figure 1 to `output/figures/New_bar/`. The estimates, sample sizes, confidence intervals, and two-sided *p* values for Weekday, Weekend, Workday, and Holiday are in `output/figures/figure1_calendar_estimates.csv`. The module also produces the temperature and AQI deviation plots and the slope differences for the earlier Table S15. |
 | 4 | `experiment/run_experiment.R` | Reads `experiment/data/participants.csv`. Writes the experiment tables, figures, regression estimates, balance tests, bootstrap estimates, and descriptive statistics to `output/experiment/`. |
+
+To regenerate Figure 1, run `Rscript --vanilla figures/figures.R`. For each outcome, one model estimates the Monday–Friday and Saturday–Sunday AQI slopes, and another estimates the scheduled workday and day-off slopes. Both models use all 1,444 city-days, with shared weather coefficients and additive city and month fixed effects. Each star tests the corresponding slope against zero using city-clustered standard errors.
 
 Each of the four numbered modules can also be run on its own from the repository root, for example with `Rscript --vanilla panel/run_panel.R`. The CSV files retain the estimates at full output precision. The tables display rounded values and use the original two-sided *p* values to assign significance stars.
 
