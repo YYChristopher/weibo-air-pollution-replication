@@ -23,7 +23,7 @@ Rscript --vanilla experiment/run_experiment.R
 | --- | --- | --- |
 | 表 5、S13 | `table5.tex`、`tableS13.tex`、`regressions.csv` | 每一类分别将词数和五题平均分做 `log1p`，对图中指定的 PM2.5 浓度做 OLS；S13 加入年龄和性别 |
 | 表 6、S14 | `table6.tex`、`tableS14.tex`、`regressions.csv` | 在词数模型中加入同类别情绪体验；S14 的两条路径均调整年龄和性别 |
-| 原版式图 4，重排稿图 3 | `output/paper_original/Plots/Boxplot/*_violin.png`、`output/experiment/plots/*_violin.pdf` | 五个浓度组的评分分布，使用原始 1–5 分 |
+| 原版式图 4，重排稿图 3 | `output/experiment/plots/*_violin.pdf` | 五个浓度组的评分分布，使用原始 1–5 分 |
 | 原版式图 5，重排稿图 4，两稿附图 S9 | 原版式的 8 张黑白 PNG 在 `output/original_layout_results/Mediation/`；重排稿的 PDF 在 `output/experiment/plots/` | 两套图使用同一份 `output/experiment/bootstrap.csv`。每增加 1 µg/m³ 绘制间接、直接和总估计。5,000 次参与者重抽样，取百分位数区间，随机种子 104729 |
 | 表 S10 | `tableS10.tex`、`descriptives.csv` | 四种情绪各五题，逐人取均值；总词数独立使用 TPW 和 TNW 字段 |
 | 表 S11、S12、图 S8 | `tableS11.tex`、`tableS12.tex`、`balance_*.csv`、`plots/AgeBox.pdf`、`plots/maleprop.pdf` | 年龄总体 ANOVA、十组 Tukey 配对比较；性别总体 Pearson 检验、十组两两 Pearson 检验，以 BH 方法校正。男性比例使用 gender = 0 |

@@ -21,9 +21,6 @@ run_release <- function() {
   pkgs <- c("readxl", "fixest", "ggplot2")
   missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
   if (length(missing)) stop("Missing R packages: ", paste(missing, collapse = ", "))
-  python <- Sys.which(c("python", "python3"))
-  python <- unname(python[nzchar(python)])
-  if (!length(python) || !nzchar(Sys.which("xelatex"))) stop("Python 3 and xelatex are required on PATH.")
   r <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
   run <- function(executable, args) {
     status <- system2(executable, args)
@@ -43,6 +40,17 @@ run_release <- function() {
   versions <- c(capture.output(sessionInfo()), "", vapply(pkgs, function(p)
     paste(p, as.character(utils::packageVersion(p))), character(1)))
   writeLines(versions, file.path(root, "output", "sessionInfo.txt"), useBytes = TRUE)
+  # The public repository contains the analyses. The authors' checkout also has the manuscript sources.
+  manuscript_dirs <- c("paper", "paper_original", "paper_corrected")
+  available <- dir.exists(file.path(root, manuscript_dirs))
+  if (!any(available)) {
+    message("\nAnalysis results: ", file.path(root, "output"))
+    return(invisible(NULL))
+  }
+  if (!all(available)) stop("Incomplete manuscript sources: missing ", paste(manuscript_dirs[!available], collapse = ", "))
+  python <- Sys.which(c("python", "python3"))
+  python <- unname(python[nzchar(python)])
+  if (!length(python) || !nzchar(Sys.which("xelatex"))) stop("The manuscript build requires Python 3 and xelatex on PATH.")
   run(python[1], shQuote(file.path(root, "paper", "build_paper.py")))
   run(python[1], shQuote(file.path(root, "validation", "check_release.py")))
   run(r, c("--vanilla", shQuote(file.path(root, "paper_original", "plot_model_e.R"))))
